@@ -142,7 +142,7 @@
                 智能标的回测系统
             </h1>
             <p class="text-xl text-white/80 max-w-2xl mx-auto">
-                用自然语言描述你的回测策略，AI自动解析并执行
+                用自然语言描述你的回测策略，AI自动解析并执�?
             </p>
         </div>
 
@@ -152,12 +152,12 @@
                     <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
-                    请输入回测要求
+                    请输入回测要�?
                 </label>
                 <textarea
                     id="queryInput"
                     class="w-full min-h-[140px] p-5 text-base border-2 border-gray-200 rounded-2xl resize-y transition-all duration-300 focus:outline-none focus:border-purple-500 input-glow"
-                    placeholder="例如：回测苹果股票，使用均线策略，从2023-01-01到2024-01-01，初始资金10万。&#10;💡 提示：添加“真实”或“real”可获取真实数据"
+                    placeholder="例如：回测苹果股票，使用均线策略，从2023-01-01�?024-01-01，初始资�?0万�?#10;💡 提示：添加“真实”或“real”可获取真实数据"
                 ></textarea>
             </div>
 
@@ -166,7 +166,7 @@
                 onclick="handleButtonClick()"
                 class="w-full btn-gradient text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg"
             >
-                <span id="btnText">开始回测</span>
+                <span id="btnText">开始回�?/span>
                 <svg id="btnSpinner" class="hidden w-6 h-6 mx-auto animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -182,25 +182,25 @@
                 </h3>
                 <div class="flex flex-wrap gap-3">
                     <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
-                        🍎 苹果股票，均线策略
+                        🍎 苹果股票，均线策�?
                     </span>
                     <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
                         🚗 特斯拉RSI策略
                     </span>
                     <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
-                        💻 微软布林带策略
+                        💻 微软布林带策�?
                     </span>
                     <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
-                        🎮 英伟达MACD，真实数据
+                        🎮 英伟达MACD，真实数�?
                     </span>
                     <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
                         📦 亚马逊KDJ策略
                     </span>
                     <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
-                        🥇 黄金，均线策略
+                        🥇 黄金，均线策�?
                     </span>
                     <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
-                        ₿ 比特币，MACD
+                        �?比特币，MACD
                     </span>
                 </div>
             </div>
@@ -214,7 +214,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h4 class="font-bold text-gray-800 text-lg">出错了</h4>
+                    <h4 class="font-bold text-gray-800 text-lg">出错�?/h4>
                     <p id="errorMessage" class="text-gray-600"></p>
                 </div>
             </div>
@@ -223,7 +223,7 @@
         <div id="loadingContainer" class="hidden glass-card rounded-3xl p-12 mb-8 slide-in">
             <div class="text-center">
                 <div class="w-20 h-20 mx-auto mb-6 border-4 border-purple-200 border-t-purple-500 rounded-full animate-spin"></div>
-                <p class="text-xl text-gray-600 font-medium">正在解析自然语言并执行回测...</p>
+                <p class="text-xl text-gray-600 font-medium">正在解析自然语言并执行回�?..</p>
                 <p class="text-sm text-gray-400 mt-2">请稍候，这可能需要几秒钟</p>
             </div>
         </div>
@@ -248,13 +248,13 @@
                         </div>
                     </div>
                     
-                    <h3 class="text-2xl font-bold text-gray-800 mb-2">回测进行中，请稍候...</h3>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">回测进行中，请稍�?..</h3>
                     <p class="text-gray-600 mb-6">系统正在执行策略回测，请耐心等待</p>
                     
                     <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4 mb-6">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-sm font-medium text-gray-600">回测进度</span>
-                            <span id="loadingProgress" class="text-sm font-bold text-purple-600">计算中...</span>
+                            <span id="loadingProgress" class="text-sm font-bold text-purple-600">计算�?..</span>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2">
                             <div id="loadingProgressBar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full animate-pulse" style="width: 60%"></div>
@@ -265,7 +265,7 @@
                         <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        <span>预计剩余时间：约 3-5 秒</span>
+                        <span>预计剩余时间：约 3-5 �?/span>
                     </div>
                 </div>
             </div>
@@ -337,7 +337,7 @@
                                 <th class="text-right py-4 px-4 font-semibold text-gray-700">价格</th>
                                 <th class="text-right py-4 px-4 font-semibold text-gray-700">数量</th>
                                 <th class="text-right py-4 px-4 font-semibold text-gray-700">金额</th>
-                                <th class="text-right py-4 px-4 font-semibold text-gray-700">手续费</th>
+                                <th class="text-right py-4 px-4 font-semibold text-gray-700">手续�?/th>
                                 <th class="text-right py-4 px-4 font-semibold text-gray-700">盈亏</th>
                             </tr>
                         </thead>
@@ -364,7 +364,7 @@
 
         <div class="text-center mt-12 pb-8">
             <p class="text-white/60 text-sm">
-                📊 回测结果仅供参考，不构成投资建议
+                📊 回测结果仅供参考，不构成投资建�?
             </p>
         </div>
     </div>
@@ -436,7 +436,7 @@
                         取消
                     </button>
                     <button onclick="confirmAndRunBacktest()" class="flex-1 px-6 py-3 btn-gradient text-white font-semibold rounded-xl">
-                        确认并执行回测
+                        确认并执行回�?
                     </button>
                 </div>
             </div>
@@ -448,6 +448,8 @@
         let priceChart = null;
         let pendingQuery = '';
         let parsedParams = null;
+        let previewParsedParams = null;
+        let confirmationToken = '';
         let strategyInfo = {};
 
         async function loadStrategyInfo() {
@@ -519,7 +521,7 @@
             const progressText = document.getElementById('loadingProgress');
             
             progressBar.style.width = '100%';
-            progressText.textContent = '完成！';
+            progressText.textContent = '完成�?;
             
             setTimeout(() => {
                 document.getElementById('fullscreenLoading').classList.add('hidden');
@@ -528,7 +530,7 @@
                 document.getElementById('btnSpinner').classList.add('hidden');
                 
                 progressBar.style.width = '60%';
-                progressText.textContent = '计算中...';
+                progressText.textContent = '计算�?..';
             }, 500);
         }
 
@@ -550,7 +552,7 @@
                 { label: '策略', value: strategyDisplay, icon: '📈' },
                 { label: '时间范围', value: `${parsed.startDate} ~ ${parsed.endDate}`, icon: '📅' },
                 { label: '初始资金', value: `¥${parsed.initialCapital.toLocaleString()}`, icon: '💰' },
-                { label: '数据源', value: parsed.useRealData ? '真实数据' : '模拟数据', icon: parsed.useRealData ? '✅' : '🔄' },
+                { label: '数据�?, value: parsed.useRealData ? '真实数据' : '模拟数据', icon: parsed.useRealData ? '�? : '🔄' },
                 { label: '参数', value: Object.keys(parsed.indicatorParams).length > 0 ? JSON.stringify(parsed.indicatorParams) : '默认', icon: '⚙️' }
             ];
             
@@ -584,15 +586,15 @@
             
             const stats = [
                 { label: '总收益率', value: `${result.totalReturn}%`, color: result.totalReturn >= 0 ? 'from-green-500 to-emerald-500' : 'from-red-500 to-pink-500', icon: '📈' },
-                { label: '最终权益', value: `¥${result.finalEquity.toLocaleString()}`, color: 'from-blue-500 to-cyan-500', icon: '💰' },
-                { label: '总盈利', value: `¥${result.totalProfit.toLocaleString()}`, color: 'from-purple-500 to-pink-500', icon: '💵' },
+                { label: '最终权�?, value: `¥${result.finalEquity.toLocaleString()}`, color: 'from-blue-500 to-cyan-500', icon: '💰' },
+                { label: '总盈�?, value: `¥${result.totalProfit.toLocaleString()}`, color: 'from-purple-500 to-pink-500', icon: '💵' },
                 { label: '胜率', value: `${result.winRate}%`, color: 'from-indigo-500 to-purple-500', icon: '🎯' },
-                { label: '盈亏比', value: `${result.profitLossRatio}`, color: 'from-amber-500 to-orange-500', icon: '📊' },
-                { label: '平均盈利', value: `¥${result.avgWin.toLocaleString()}`, color: 'from-emerald-500 to-teal-500', icon: '✅' },
-                { label: '平均亏损', value: `¥${result.avgLoss.toLocaleString()}`, color: 'from-rose-500 to-red-500', icon: '❌' },
-                { label: '最大回撤', value: `${result.maxDrawdown}%`, color: 'from-orange-500 to-red-500', icon: '📉' },
-                { label: '夏普比率', value: `${result.sharpeRatio}`, color: 'from-teal-500 to-green-500', icon: '⚡' },
-                { label: '索提诺比率', value: `${result.sortinoRatio}`, color: 'from-cyan-500 to-blue-500', icon: '🎯' },
+                { label: '盈亏�?, value: `${result.profitLossRatio}`, color: 'from-amber-500 to-orange-500', icon: '📊' },
+                { label: '平均盈利', value: `¥${result.avgWin.toLocaleString()}`, color: 'from-emerald-500 to-teal-500', icon: '�? },
+                { label: '平均亏损', value: `¥${result.avgLoss.toLocaleString()}`, color: 'from-rose-500 to-red-500', icon: '�? },
+                { label: '最大回�?, value: `${result.maxDrawdown}%`, color: 'from-orange-500 to-red-500', icon: '📉' },
+                { label: '夏普比率', value: `${result.sharpeRatio}`, color: 'from-teal-500 to-green-500', icon: '�? },
+                { label: '索提诺比�?, value: `${result.sortinoRatio}`, color: 'from-cyan-500 to-blue-500', icon: '🎯' },
                 { label: '交易次数', value: `${result.totalTrades}`, color: 'from-violet-500 to-purple-500', icon: '🔄' }
             ];
             
@@ -744,10 +746,10 @@
             const max = paramInfo.max || 200;
             
             if (numValue < min) {
-                return { valid: false, message: `值不能小于 ${min}` };
+                return { valid: false, message: `值不能小�?${min}` };
             }
             if (numValue > max) {
-                return { valid: false, message: `值不能大于 ${max}` };
+                return { valid: false, message: `值不能大�?${max}` };
             }
             
             return { valid: true };
@@ -784,8 +786,10 @@
         }
 
         function showStrategyModal(params) {
-            parsedParams = JSON.parse(JSON.stringify(params));
-            const strategy = params.strategy;
+            parsedParams = JSON.parse(JSON.stringify(params || {}));
+            previewParsedParams = JSON.parse(JSON.stringify(params || {}));
+            parsedParams.indicatorParams = parsedParams.indicatorParams || {};
+            const strategy = parsedParams.strategy;
             const info = strategyInfo[strategy];
             
             if (!info) {
@@ -881,7 +885,7 @@
             }
             
             if (!parsedParams) {
-                alert('没有可保存的参数！');
+                alert('没有可保存的参数�?);
                 return;
             }
             
@@ -930,11 +934,13 @@
         function closeStrategyModal() {
             document.getElementById('strategyModal').classList.add('hidden');
             parsedParams = null;
+            previewParsedParams = null;
+            confirmationToken = '';
         }
 
         async function confirmAndRunBacktest() {
             if (!parsedParams) {
-                alert('参数错误，请重试！');
+                alert('参数错误，请重试�?);
                 return;
             }
             
@@ -966,7 +972,7 @@
         }
 
         function handleButtonClick() {
-            console.log('按钮被点击!');
+            console.log('按钮被点�?');
             startBacktest();
         }
 
@@ -974,7 +980,7 @@
             const query = document.getElementById('queryInput').value;
             console.log('开始回测，查询:', query);
             if (!query.trim()) {
-                console.warn('查询为空，返回');
+                console.warn('查询为空，返�?);
                 alert('请输入回测要求！');
                 return;
             }
@@ -997,11 +1003,12 @@
                     body: JSON.stringify({ query })
                 });
 
-                console.log('响应状态:', response.status);
+                console.log('响应状�?', response.status);
                 const data = await response.json();
                 console.log('响应数据:', data);
 
                 if (data.success) {
+                    confirmationToken = data.confirmation_token || '';
                     hideFullscreenLoading(loadingInterval);
                     showStrategyModal(data.parsed);
                 } else {
@@ -1011,7 +1018,7 @@
             } catch (error) {
                 console.error('请求错误:', error);
                 hideFullscreenLoading(loadingInterval);
-                showError('请求失败，请重试：' + error.message);
+                showError('请求失败，请重试�? + error.message);
             }
         }
 
@@ -1029,23 +1036,37 @@
             const loadingInterval = showFullscreenLoading();
 
             try {
-                const apiUrl = window.location.protocol + '//' + window.location.host + '/api/backtest-with-params';
-                console.log('使用修改后的参数执行回测，参数:', parsedParams);
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ params: parsedParams })
-                });
+                const unchangedParams = JSON.stringify(parsedParams || {}) === JSON.stringify(previewParsedParams || {});
+                let response;
 
-                console.log('响应状态:', response.status);
+                if (confirmationToken && unchangedParams) {
+                    const confirmUrl = window.location.protocol + '//' + window.location.host + '/api/backtest/confirm';
+                    response = await fetch(confirmUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ confirmation_token: confirmationToken })
+                    });
+                } else {
+                    const apiUrl = window.location.protocol + '//' + window.location.host + '/api/backtest-with-params';
+                    console.log('使用修改后的参数执行回测，参�?', parsedParams);
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ params: parsedParams, query: pendingQuery })
+                    });
+                }
+
+                console.log('响应状�?', response.status);
                 const data = await response.json();
                 console.log('响应数据:', data);
 
                 if (data.success) {
                     hideFullscreenLoading(loadingInterval);
-                    showParsed(data.parsed);
+                    showParsed(data.parsed || parsedParams);
                     showResults(data.result);
                     await loadHistory();
                 } else {
@@ -1055,10 +1076,12 @@
             } catch (error) {
                 console.error('请求错误:', error);
                 hideFullscreenLoading(loadingInterval);
-                showError('请求失败，请重试：' + error.message);
+                showError('请求失败，请重试�? + error.message);
             } finally {
                 pendingQuery = '';
                 parsedParams = null;
+                previewParsedParams = null;
+                confirmationToken = '';
             }
         }
 
@@ -1069,9 +1092,9 @@
             const loadingInterval = showFullscreenLoading();
 
             try {
-                const apiUrl = window.location.protocol + '//' + window.location.host + '/api/backtest';
-                console.log('请求URL:', apiUrl);
-                const response = await fetch(apiUrl, {
+                const previewUrl = window.location.protocol + '//' + window.location.host + '/api/backtest';
+                console.log('请求URL:', previewUrl);
+                const previewResponse = await fetch(previewUrl, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -1079,13 +1102,28 @@
                     body: JSON.stringify({ query })
                 });
 
-                console.log('响应状态:', response.status);
-                const data = await response.json();
+                const previewData = await previewResponse.json();
+                if (!previewData.success || !previewData.confirmation_token) {
+                    hideFullscreenLoading(loadingInterval);
+                    showError((previewData && previewData.error) || '回测失败');
+                    return;
+                }
+
+                const confirmUrl = window.location.protocol + '//' + window.location.host + '/api/backtest/confirm';
+                const confirmResponse = await fetch(confirmUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ confirmation_token: previewData.confirmation_token })
+                });
+
+                const data = await confirmResponse.json();
                 console.log('响应数据:', data);
 
                 if (data.success) {
                     hideFullscreenLoading(loadingInterval);
-                    showParsed(data.parsed);
+                    showParsed(data.parsed || previewData.parsed);
                     showResults(data.result);
                     await loadHistory();
                 } else {
@@ -1095,12 +1133,11 @@
             } catch (error) {
                 console.error('请求错误:', error);
                 hideFullscreenLoading(loadingInterval);
-                showError('请求失败，请重试：' + error.message);
+                showError('请求失败，请重试�? + error.message);
             } finally {
                 pendingQuery = '';
             }
         }
-
         let historyData = [];
 
         async function loadHistory() {
@@ -1141,7 +1178,7 @@
                                     </span>
                                     <span class="flex items-center gap-1">
                                         <span class="w-2 h-2 bg-orange-500 rounded-full"></span>
-                                        最大回撤: ${result.maxDrawdown}%
+                                        最大回�? ${result.maxDrawdown}%
                                     </span>
                                     <span class="flex items-center gap-1">
                                         <span class="w-2 h-2 bg-green-500 rounded-full"></span>
@@ -1171,7 +1208,7 @@
                                 </svg>
                             </div>
                             <p class="text-gray-500 text-lg font-medium">暂无历史记录</p>
-                            <p class="text-gray-400 text-sm mt-1">开始回测后，记录将显示在这里</p>
+                            <p class="text-gray-400 text-sm mt-1">开始回测后，记录将显示在这�?/p>
                         </div>
                     `;
                 }
@@ -1190,17 +1227,17 @@
             
             const strategyName = result.strategyDisplayName || result.strategy;
             document.getElementById('historyDetailTitle').textContent = `${result.symbol} - ${strategyName} 策略详情`;
-            document.getElementById('historyQuery').textContent = historyItem.query || '未记录';
+            document.getElementById('historyQuery').textContent = historyItem.query || '未记�?;
             
             const detailStats = document.getElementById('historyDetailStats');
             const stats = [
                 { label: '总收益率', value: `${result.totalReturn}%`, color: result.totalReturn >= 0 ? 'from-green-500 to-emerald-500' : 'from-red-500 to-pink-500', icon: '📈' },
-                { label: '最终权益', value: `¥${result.finalEquity.toLocaleString()}`, color: 'from-blue-500 to-cyan-500', icon: '💰' },
-                { label: '总盈利', value: `¥${result.totalProfit.toLocaleString()}`, color: 'from-purple-500 to-pink-500', icon: '💵' },
+                { label: '最终权�?, value: `¥${result.finalEquity.toLocaleString()}`, color: 'from-blue-500 to-cyan-500', icon: '💰' },
+                { label: '总盈�?, value: `¥${result.totalProfit.toLocaleString()}`, color: 'from-purple-500 to-pink-500', icon: '💵' },
                 { label: '胜率', value: `${result.winRate}%`, color: 'from-indigo-500 to-purple-500', icon: '🎯' },
-                { label: '最大回撤', value: `${result.maxDrawdown}%`, color: 'from-orange-500 to-red-500', icon: '📉' },
-                { label: '夏普比率', value: `${result.sharpeRatio}`, color: 'from-teal-500 to-green-500', icon: '⚡' },
-                { label: '索提诺比率', value: `${result.sortinoRatio}`, color: 'from-cyan-500 to-blue-500', icon: '🎯' },
+                { label: '最大回�?, value: `${result.maxDrawdown}%`, color: 'from-orange-500 to-red-500', icon: '📉' },
+                { label: '夏普比率', value: `${result.sharpeRatio}`, color: 'from-teal-500 to-green-500', icon: '�? },
+                { label: '索提诺比�?, value: `${result.sortinoRatio}`, color: 'from-cyan-500 to-blue-500', icon: '🎯' },
                 { label: '交易次数', value: `${result.totalTrades}`, color: 'from-violet-500 to-purple-500', icon: '🔄' }
             ];
             
@@ -1219,7 +1256,7 @@
                 { label: '策略', value: historyStrategyDisplay, icon: '📈' },
                 { label: '时间范围', value: `${parsed.startDate} ~ ${parsed.endDate}`, icon: '📅' },
                 { label: '初始资金', value: `¥${parsed.initialCapital.toLocaleString()}`, icon: '💰' },
-                { label: '数据源', value: parsed.useRealData ? '真实数据' : '模拟数据', icon: parsed.useRealData ? '✅' : '🔄' },
+                { label: '数据�?, value: parsed.useRealData ? '真实数据' : '模拟数据', icon: parsed.useRealData ? '�? : '🔄' },
                 { label: '参数', value: Object.keys(parsed.indicatorParams).length > 0 ? JSON.stringify(parsed.indicatorParams) : '默认', icon: '⚙️' }
             ];
             
@@ -1353,7 +1390,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async function() {
-            console.log('页面加载完成！');
+            console.log('页面加载完成�?);
             await loadStrategyInfo();
             
             document.getElementById('refreshHistoryBtn').addEventListener('click', loadHistory);
@@ -1367,13 +1404,13 @@
 
             const exampleTags = document.querySelectorAll('.example-tag');
             const examples = [
-                '回测苹果股票，使用均线策略，从2023-01-01到2024-01-01，初始资金10万',
-                '特斯拉RSI策略，2023-01-01到2024-01-01，5万本金',
-                '微软股票布林带策略回测，资金20万',
-                '英伟达MACD策略，真实数据，2023-01-01到2024-01-01，10万',
-                '亚马逊KDJ策略，从2023-01-01到2024-01-01，5万',
-                '回测黄金，使用均线策略，从2023-01-01到2024-01-01，初始资金10万',
-                '比特币，MACD策略，2023-01-01到2024-01-01，5万本金'
+                '回测苹果股票，使用均线策略，�?023-01-01�?024-01-01，初始资�?0�?,
+                '特斯拉RSI策略�?023-01-01�?024-01-01�?万本�?,
+                '微软股票布林带策略回测，资金20�?,
+                '英伟达MACD策略，真实数据，2023-01-01�?024-01-01�?0�?,
+                '亚马逊KDJ策略，从2023-01-01�?024-01-01�?�?,
+                '回测黄金，使用均线策略，�?023-01-01�?024-01-01，初始资�?0�?,
+                '比特币，MACD策略�?023-01-01�?024-01-01�?万本�?
             ];
             
             exampleTags.forEach((tag, index) => {
@@ -1449,7 +1486,7 @@
                                     <th class="text-right py-4 px-4 font-semibold text-gray-700">价格</th>
                                     <th class="text-right py-4 px-4 font-semibold text-gray-700">数量</th>
                                     <th class="text-right py-4 px-4 font-semibold text-gray-700">金额</th>
-                                    <th class="text-right py-4 px-4 font-semibold text-gray-700">手续费</th>
+                                    <th class="text-right py-4 px-4 font-semibold text-gray-700">手续�?/th>
                                     <th class="text-right py-4 px-4 font-semibold text-gray-700">盈亏</th>
                                 </tr>
                             </thead>
@@ -1468,3 +1505,8 @@
     </div>
 </body>
 </html>
+
+
+
+
+
