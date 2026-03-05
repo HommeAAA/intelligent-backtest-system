@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能标的回测系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -10px rgba(102, 126, 234, 0.5);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .example-tag {
+            transition: all 0.3s ease;
+        }
+        
+        .example-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -5px rgba(102, 126, 234, 0.4);
+        }
+        
+        .history-item {
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .input-glow:focus {
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2), 0 0 20px rgba(102, 126, 234, 0.15);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.8); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .slide-in {
+            animation: slideInUp 0.5s ease-out forwards;
+        }
+        
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 slide-in">
+            <div class="float-animation inline-block mb-4">
+                <div class="w-24 h-24 mx-auto bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center shadow-2xl pulse-glow">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+            </div>
+            <h1 class="text-5xl font-extrabold text-white mb-3 tracking-tight">
+                智能标的回测系统
+            </h1>
+            <p class="text-xl text-white/80 max-w-2xl mx-auto">
+                用自然语言描述你的回测策略，AI自动解析并执行
+            </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-8 mb-8 slide-in" style="animation-delay: 0.1s">
+            <div class="mb-6">
+                <label class="block text-lg font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    请输入回测要求
+                </label>
+                <textarea
+                    id="queryInput"
+                    class="w-full min-h-[140px] p-5 text-base border-2 border-gray-200 rounded-2xl resize-y transition-all duration-300 focus:outline-none focus:border-purple-500 input-glow"
+                    placeholder="例如：回测苹果股票，使用均线策略，从2023-01-01到2024-01-01，初始资金10万。&#10;💡 提示：添加“真实”或“real”可获取真实数据"
+                ></textarea>
+            </div>
+
+            <button
+                id="submitBtn"
+                onclick="handleButtonClick()"
+                class="w-full btn-gradient text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg"
+            >
+                <span id="btnText">开始回测</span>
+                <svg id="btnSpinner" class="hidden w-6 h-6 mx-auto animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+
+            <div class="mt-8 p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl border border-purple-100">
+                <h3 class="text-lg font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                    试试这些例子
+                </h3>
+                <div class="flex flex-wrap gap-3">
+                    <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
+                        🍎 苹果股票，均线策略
+                    </span>
+                    <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
+                        🚗 特斯拉RSI策略
+                    </span>
+                    <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
+                        💻 微软布林带策略
+                    </span>
+                    <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
+                        🎮 英伟达MACD，真实数据
+                    </span>
+                    <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
+                        📦 亚马逊KDJ策略
+                    </span>
+                    <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
+                        🥇 黄金，均线策略
+                    </span>
+                    <span class="example-tag bg-white px-4 py-2.5 rounded-full cursor-pointer text-sm font-medium text-purple-600 border border-purple-200 hover:bg-purple-500 hover:text-white hover:border-purple-500">
+                        ₿ 比特币，MACD
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorContainer" class="hidden glass-card rounded-3xl p-6 mb-8 slide-in">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-red-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-800 text-lg">出错了</h4>
+                    <p id="errorMessage" class="text-gray-600"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="loadingContainer" class="hidden glass-card rounded-3xl p-12 mb-8 slide-in">
+            <div class="text-center">
+                <div class="w-20 h-20 mx-auto mb-6 border-4 border-purple-200 border-t-purple-500 rounded-full animate-spin"></div>
+                <p class="text-xl text-gray-600 font-medium">正在解析自然语言并执行回测...</p>
+                <p class="text-sm text-gray-400 mt-2">请稍候，这可能需要几秒钟</p>
+            </div>
+        </div>
+
+        <div id="fullscreenLoading" class="fixed inset-0 z-[100] hidden">
+            <div class="modal-overlay absolute inset-0 bg-black/40"></div>
+            <div class="relative min-h-screen flex items-center justify-center p-4">
+                <div class="glass-card rounded-3xl p-12 max-w-md w-full text-center slide-in relative z-10">
+                    <div class="relative mb-8">
+                        <div class="w-24 h-24 mx-auto">
+                            <svg class="animate-spin w-full h-full text-purple-500" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                            <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">回测进行中，请稍候...</h3>
+                    <p class="text-gray-600 mb-6">系统正在执行策略回测，请耐心等待</p>
+                    
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4 mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-600">回测进度</span>
+                            <span id="loadingProgress" class="text-sm font-bold text-purple-600">计算中...</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="loadingProgressBar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full animate-pulse" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-center gap-2 text-sm text-gray-500">
+                        <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>预计剩余时间：约 3-5 秒</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="parsedContainer" class="hidden glass-card rounded-3xl p-6 mb-8 slide-in">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-xl font-bold text-gray-800">解析结果</h4>
+            </div>
+            <ul id="parsedList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></ul>
+        </div>
+
+        <div id="resultsContainer" class="hidden space-y-8">
+            <div class="glass-card rounded-3xl p-8 slide-in">
+                <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+                    <h3 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+                        <svg class="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        回测结果
+                    </h3>
+                    <span id="dataSourceBadge" class="px-5 py-2 rounded-full text-sm font-bold text-white"></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="statsGrid"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-8 slide-in" style="animation-delay: 0.1s">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                    账户权益曲线
+                </h3>
+                <div class="h-80">
+                    <canvas id="equityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-8 slide-in" style="animation-delay: 0.2s">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    价格走势
+                </h3>
+                <div class="h-80">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-8 slide-in" style="animation-delay: 0.3s">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                    </svg>
+                    交易记录
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b-2 border-purple-100">
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">日期</th>
+                                <th class="text-left py-4 px-4 font-semibold text-gray-700">类型</th>
+                                <th class="text-right py-4 px-4 font-semibold text-gray-700">价格</th>
+                                <th class="text-right py-4 px-4 font-semibold text-gray-700">数量</th>
+                                <th class="text-right py-4 px-4 font-semibold text-gray-700">金额</th>
+                                <th class="text-right py-4 px-4 font-semibold text-gray-700">手续费</th>
+                                <th class="text-right py-4 px-4 font-semibold text-gray-700">盈亏</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tradesBody" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-8 slide-in" style="animation-delay: 0.4s">
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    历史回测
+                </h3>
+                <button id="refreshHistoryBtn" class="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300 hover:scale-105">
+                    刷新历史
+                </button>
+            </div>
+            <div id="historyList" class="space-y-4 max-h-96 overflow-y-auto pr-2"></div>
+        </div>
+
+        <div class="text-center mt-12 pb-8">
+            <p class="text-white/60 text-sm">
+                📊 回测结果仅供参考，不构成投资建议
+            </p>
+        </div>
+    </div>
+
+    <div id="strategyModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeStrategyModal()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="glass-card rounded-3xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto slide-in relative z-10">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 id="strategyModalTitle" class="text-2xl font-bold text-gray-800"></h3>
+                    <button onclick="closeStrategyModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+                            核心原理
+                        </h4>
+                        <p id="strategyPrinciple" class="text-gray-600 leading-relaxed"></p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                            参数设置
+                        </h4>
+                        <div id="presetsContainer"></div>
+                        <div id="strategyParams" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <div class="flex gap-2">
+                            <input 
+                                type="text" 
+                                id="presetNameInput" 
+                                placeholder="输入预设名称保存参数..."
+                                class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-purple-500"
+                            >
+                            <button onclick="saveCurrentPreset()" class="px-6 py-3 bg-purple-500 text-white font-semibold rounded-xl hover:bg-purple-600 transition-colors">
+                                保存预设
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                            适用场景
+                        </h4>
+                        <p id="strategyScenarios" class="text-gray-600 leading-relaxed"></p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-orange-500 rounded-full"></span>
+                            风险提示
+                        </h4>
+                        <p id="strategyRisks" class="text-gray-600 leading-relaxed"></p>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex gap-4">
+                    <button onclick="closeStrategyModal()" class="flex-1 px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
+                        取消
+                    </button>
+                    <button onclick="confirmAndRunBacktest()" class="flex-1 px-6 py-3 btn-gradient text-white font-semibold rounded-xl">
+                        确认并执行回测
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let equityChart = null;
+        let priceChart = null;
+        let pendingQuery = '';
+        let parsedParams = null;
+        let strategyInfo = {};
+
+        async function loadStrategyInfo() {
+            try {
+                const response = await fetch('/api/strategy-info');
+                const data = await response.json();
+                if (data.success) {
+                    strategyInfo = data.strategies;
+                }
+            } catch (error) {
+                console.error('加载策略信息失败:', error);
+            }
+        }
+
+        function setExample(text) {
+            document.getElementById('queryInput').value = text;
+        }
+
+        function showError(message) {
+            const container = document.getElementById('errorContainer');
+            const messageEl = document.getElementById('errorMessage');
+            messageEl.textContent = message;
+            container.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorContainer').classList.add('hidden');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingContainer').classList.remove('hidden');
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('btnText').classList.add('hidden');
+            document.getElementById('btnSpinner').classList.remove('hidden');
+        }
+
+        function showFullscreenLoading() {
+            document.getElementById('fullscreenLoading').classList.remove('hidden');
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('btnText').classList.add('hidden');
+            document.getElementById('btnSpinner').classList.remove('hidden');
+            
+            let progress = 10;
+            const progressBar = document.getElementById('loadingProgressBar');
+            const progressText = document.getElementById('loadingProgress');
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 90) progress = 90;
+                
+                progressBar.style.width = progress + '%';
+                
+                if (progress < 30) {
+                    progressText.textContent = '解析参数...';
+                } else if (progress < 60) {
+                    progressText.textContent = '计算指标...';
+                } else {
+                    progressText.textContent = '生成报告...';
+                }
+            }, 500);
+            
+            return interval;
+        }
+
+        function hideFullscreenLoading(interval) {
+            if (interval) clearInterval(interval);
+            
+            const progressBar = document.getElementById('loadingProgressBar');
+            const progressText = document.getElementById('loadingProgress');
+            
+            progressBar.style.width = '100%';
+            progressText.textContent = '完成！';
+            
+            setTimeout(() => {
+                document.getElementById('fullscreenLoading').classList.add('hidden');
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('btnText').classList.remove('hidden');
+                document.getElementById('btnSpinner').classList.add('hidden');
+                
+                progressBar.style.width = '60%';
+                progressText.textContent = '计算中...';
+            }, 500);
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingContainer').classList.add('hidden');
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('btnText').classList.remove('hidden');
+            document.getElementById('btnSpinner').classList.add('hidden');
+        }
+
+        function showParsed(parsed) {
+            const container = document.getElementById('parsedContainer');
+            const list = document.getElementById('parsedList');
+            
+            const items = [
+                { label: '标的', value: parsed.symbol, icon: '🎯' },
+                { label: '策略', value: parsed.strategy, icon: '📈' },
+                { label: '时间范围', value: `${parsed.startDate} ~ ${parsed.endDate}`, icon: '📅' },
+                { label: '初始资金', value: `¥${parsed.initialCapital.toLocaleString()}`, icon: '💰' },
+                { label: '数据源', value: parsed.useRealData ? '真实数据' : '模拟数据', icon: parsed.useRealData ? '✅' : '🔄' },
+                { label: '参数', value: Object.keys(parsed.indicatorParams).length > 0 ? JSON.stringify(parsed.indicatorParams) : '默认', icon: '⚙️' }
+            ];
+            
+            list.innerHTML = items.map(item => `
+                <li class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+                    <div class="text-sm text-gray-500 mb-1 flex items-center gap-2">
+                        <span>${item.icon}</span>
+                        ${item.label}
+                    </div>
+                    <div class="text-lg font-bold text-gray-800">${item.value}</div>
+                </li>
+            `).join('');
+            
+            container.classList.remove('hidden');
+        }
+
+        function hideParsed() {
+            document.getElementById('parsedContainer').classList.add('hidden');
+        }
+
+        function showResults(result) {
+            const container = document.getElementById('resultsContainer');
+            const statsGrid = document.getElementById('statsGrid');
+            
+            const dataSourceBadge = document.getElementById('dataSourceBadge');
+            dataSourceBadge.textContent = result.dataSource === 'Real' ? '真实数据' : '模拟数据';
+            dataSourceBadge.className = 'px-5 py-2 rounded-full text-sm font-bold text-white ' + 
+                (result.dataSource === 'Real' 
+                    ? 'bg-gradient-to-r from-green-500 to-emerald-500' 
+                    : 'bg-gradient-to-r from-purple-500 to-pink-500');
+            
+            const stats = [
+                { label: '总收益率', value: `${result.totalReturn}%`, color: result.totalReturn >= 0 ? 'from-green-500 to-emerald-500' : 'from-red-500 to-pink-500', icon: '📈' },
+                { label: '最终权益', value: `¥${result.finalEquity.toLocaleString()}`, color: 'from-blue-500 to-cyan-500', icon: '💰' },
+                { label: '总盈利', value: `¥${result.totalProfit.toLocaleString()}`, color: 'from-purple-500 to-pink-500', icon: '💵' },
+                { label: '胜率', value: `${result.winRate}%`, color: 'from-indigo-500 to-purple-500', icon: '🎯' },
+                { label: '盈亏比', value: `${result.profitLossRatio}`, color: 'from-amber-500 to-orange-500', icon: '📊' },
+                { label: '平均盈利', value: `¥${result.avgWin.toLocaleString()}`, color: 'from-emerald-500 to-teal-500', icon: '✅' },
+                { label: '平均亏损', value: `¥${result.avgLoss.toLocaleString()}`, color: 'from-rose-500 to-red-500', icon: '❌' },
+                { label: '最大回撤', value: `${result.maxDrawdown}%`, color: 'from-orange-500 to-red-500', icon: '📉' },
+                { label: '夏普比率', value: `${result.sharpeRatio}`, color: 'from-teal-500 to-green-500', icon: '⚡' },
+                { label: '索提诺比率', value: `${result.sortinoRatio}`, color: 'from-cyan-500 to-blue-500', icon: '🎯' },
+                { label: '交易次数', value: `${result.totalTrades}`, color: 'from-violet-500 to-purple-500', icon: '🔄' }
+            ];
+            
+            statsGrid.innerHTML = stats.map(stat => `
+                <div class="stat-card bg-gradient-to-br ${stat.color} rounded-2xl p-6 text-white">
+                    <div class="text-3xl mb-2">${stat.icon}</div>
+                    <div class="text-white/80 text-sm font-medium mb-1">${stat.label}</div>
+                    <div class="text-3xl font-extrabold">${stat.value}</div>
+                </div>
+            `).join('');
+
+            const tradesBody = document.getElementById('tradesBody');
+            tradesBody.innerHTML = result.trades.map(trade => `
+                <tr class="hover:bg-purple-50 transition-colors">
+                    <td class="py-4 px-4 text-gray-700 font-medium">${trade.date}</td>
+                    <td class="py-4 px-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${trade.type.includes('BUY') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                            ${trade.type}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-right text-gray-700 font-mono">¥${trade.price.toFixed(2)}</td>
+                    <td class="py-4 px-4 text-right text-gray-700 font-mono">${trade.shares}</td>
+                    <td class="py-4 px-4 text-right text-gray-700 font-mono">¥${trade.value.toLocaleString()}</td>
+                    <td class="py-4 px-4 text-right text-gray-500 font-mono">
+                        ${trade.commission !== undefined ? `¥${trade.commission.toFixed(2)}` : '-'}
+                    </td>
+                    <td class="py-4 px-4 text-right font-bold font-mono">
+                        ${trade.profit !== undefined 
+                            ? `<span class="${trade.profit >= 0 ? 'text-green-600' : 'text-red-600'}">
+                                ${trade.profit >= 0 ? '+' : ''}¥${trade.profit.toFixed(2)}
+                               </span>`
+                            : '-'}
+                    </td>
+                </tr>
+            `).join('');
+
+            drawCharts(result);
+            container.classList.remove('hidden');
+        }
+
+        function hideResults() {
+            document.getElementById('resultsContainer').classList.add('hidden');
+        }
+
+        function drawCharts(result) {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: {
+                                family: 'Inter',
+                                size: 14,
+                                weight: '600'
+                            },
+                            padding: 20
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 11
+                            },
+                            maxRotation: 45
+                        }
+                    },
+                    y: {
+                        display: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            };
+
+            if (equityChart) {
+                equityChart.destroy();
+            }
+            if (priceChart) {
+                priceChart.destroy();
+            }
+
+            const equityCtx = document.getElementById('equityChart').getContext('2d');
+            equityChart = new Chart(equityCtx, {
+                type: 'line',
+                data: {
+                    labels: result.equityCurve.map(d => d.date),
+                    datasets: [{
+                        label: '账户权益',
+                        data: result.equityCurve.map(d => d.equity),
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+
+            const priceCtx = document.getElementById('priceChart').getContext('2d');
+            priceChart = new Chart(priceCtx, {
+                type: 'line',
+                data: {
+                    labels: result.priceData.map(d => d.date),
+                    datasets: [{
+                            label: '价格',
+                            data: result.priceData.map(d => d.close),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            borderWidth: 3
+                        }]
+                },
+                options: chartOptions
+            });
+        }
+
+        let savedParameterPresets = JSON.parse(localStorage.getItem('parameterPresets') || '[]');
+        let parameterHistory = JSON.parse(localStorage.getItem('parameterHistory') || '[]');
+
+        function validateParameter(paramName, value, paramInfo) {
+            const numValue = parseFloat(value);
+            
+            if (isNaN(numValue)) {
+                return { valid: false, message: '请输入有效的数字' };
+            }
+            
+            const min = paramInfo.min || 1;
+            const max = paramInfo.max || 200;
+            
+            if (numValue < min) {
+                return { valid: false, message: `值不能小于 ${min}` };
+            }
+            if (numValue > max) {
+                return { valid: false, message: `值不能大于 ${max}` };
+            }
+            
+            return { valid: true };
+        }
+
+        function saveParameterPreset(presetName, params, strategy) {
+            const preset = {
+                id: Date.now(),
+                name: presetName,
+                strategy: strategy,
+                params: { ...params },
+                createdAt: new Date().toISOString()
+            };
+            
+            savedParameterPresets.push(preset);
+            localStorage.setItem('parameterPresets', JSON.stringify(savedParameterPresets));
+            
+            return preset;
+        }
+
+        function addToParameterHistory(params, strategy) {
+            const historyItem = {
+                id: Date.now(),
+                strategy: strategy,
+                params: { ...params },
+                timestamp: new Date().toISOString()
+            };
+            
+            parameterHistory.unshift(historyItem);
+            if (parameterHistory.length > 20) {
+                parameterHistory = parameterHistory.slice(0, 20);
+            }
+            localStorage.setItem('parameterHistory', JSON.stringify(parameterHistory));
+        }
+
+        function showStrategyModal(params) {
+            parsedParams = JSON.parse(JSON.stringify(params));
+            const strategy = params.strategy;
+            const info = strategyInfo[strategy];
+            
+            if (!info) {
+                executeBacktest();
+                return;
+            }
+            
+            document.getElementById('strategyModalTitle').textContent = info.name;
+            document.getElementById('strategyPrinciple').textContent = info.principle;
+            document.getElementById('strategyScenarios').textContent = info.scenarios;
+            document.getElementById('strategyRisks').textContent = info.risks;
+            
+            const paramsContainer = document.getElementById('strategyParams');
+            paramsContainer.innerHTML = info.params.map(param => {
+                const currentValue = parsedParams.indicatorParams[param.name] !== undefined 
+                    ? parsedParams.indicatorParams[param.name] 
+                    : param.default;
+                
+                return `
+                    <div class="bg-gray-50 rounded-xl p-4 param-item" data-param="${param.name}">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="font-semibold text-gray-700" for="param-${param.name}">${param.label}</label>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3">${param.description}</p>
+                        <input 
+                            type="number" 
+                            id="param-${param.name}" 
+                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-purple-500 input-glow transition-all"
+                            value="${currentValue}"
+                            min="${param.min || 1}"
+                            max="${param.max || 200}"
+                            data-param-info='${JSON.stringify(param)}'
+                        >
+                        <div class="param-error text-red-500 text-sm mt-2 hidden"></div>
+                    </div>
+                `;
+            }).join('');
+            
+            const presetsContainer = document.getElementById('presetsContainer');
+            const relevantPresets = savedParameterPresets.filter(p => p.strategy === strategy);
+            presetsContainer.innerHTML = relevantPresets.length > 0 ? `
+                <div class="mb-4">
+                    <h5 class="font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                        </svg>
+                        已保存的参数预设
+                    </h5>
+                    <div class="flex flex-wrap gap-2">
+                        ${relevantPresets.map(preset => `
+                            <button 
+                                class="px-4 py-2 bg-purple-100 text-purple-700 rounded-xl text-sm font-medium hover:bg-purple-200 transition-colors"
+                                onclick="loadPreset(${preset.id})"
+                            >
+                                ${preset.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+            
+            info.params.forEach(param => {
+                const input = document.getElementById(`param-${param.name}`);
+                if (input) {
+                    input.addEventListener('input', function() {
+                        const paramInfo = JSON.parse(this.dataset.paramInfo);
+                        const validation = validateParameter(param.name, this.value, paramInfo);
+                        const errorDiv = this.parentElement.querySelector('.param-error');
+                        
+                        if (!validation.valid) {
+                            errorDiv.textContent = validation.message;
+                            errorDiv.classList.remove('hidden');
+                            this.classList.add('border-red-500');
+                            this.classList.remove('border-gray-200', 'border-purple-500');
+                        } else {
+                            errorDiv.classList.add('hidden');
+                            this.classList.remove('border-red-500');
+                            this.classList.add('border-purple-500');
+                            parsedParams.indicatorParams[param.name] = parseInt(this.value);
+                        }
+                    });
+                }
+            });
+            
+            document.getElementById('strategyModal').classList.remove('hidden');
+        }
+
+        function saveCurrentPreset() {
+            const presetName = document.getElementById('presetNameInput').value.trim();
+            if (!presetName) {
+                alert('请输入预设名称！');
+                return;
+            }
+            
+            if (!parsedParams) {
+                alert('没有可保存的参数！');
+                return;
+            }
+            
+            saveParameterPreset(presetName, parsedParams.indicatorParams, parsedParams.strategy);
+            alert('参数预设已保存！');
+            document.getElementById('presetNameInput').value = '';
+            
+            const strategy = parsedParams.strategy;
+            const presetsContainer = document.getElementById('presetsContainer');
+            const relevantPresets = savedParameterPresets.filter(p => p.strategy === strategy);
+            presetsContainer.innerHTML = relevantPresets.length > 0 ? `
+                <div class="mb-4">
+                    <h5 class="font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                        </svg>
+                        已保存的参数预设
+                    </h5>
+                    <div class="flex flex-wrap gap-2">
+                        ${relevantPresets.map(preset => `
+                            <button 
+                                class="px-4 py-2 bg-purple-100 text-purple-700 rounded-xl text-sm font-medium hover:bg-purple-200 transition-colors"
+                                onclick="loadPreset(${preset.id})"
+                            >
+                                ${preset.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+        }
+
+        function loadPreset(presetId) {
+            const preset = savedParameterPresets.find(p => p.id === presetId);
+            if (preset) {
+                Object.keys(preset.params).forEach(key => {
+                    const input = document.getElementById(`param-${key}`);
+                    if (input) {
+                        input.value = preset.params[key];
+                        parsedParams.indicatorParams[key] = preset.params[key];
+                    }
+                });
+            }
+        }
+
+        function closeStrategyModal() {
+            document.getElementById('strategyModal').classList.add('hidden');
+            parsedParams = null;
+        }
+
+        async function confirmAndRunBacktest() {
+            if (!parsedParams) {
+                alert('参数错误，请重试！');
+                return;
+            }
+            
+            const paramInputs = document.querySelectorAll('.param-item input');
+            let allValid = true;
+            
+            paramInputs.forEach(input => {
+                const paramInfo = JSON.parse(input.dataset.paramInfo);
+                const validation = validateParameter(input.id.replace('param-', ''), input.value, paramInfo);
+                
+                if (!validation.valid) {
+                    allValid = false;
+                    const errorDiv = input.parentElement.querySelector('.param-error');
+                    errorDiv.textContent = validation.message;
+                    errorDiv.classList.remove('hidden');
+                    input.classList.add('border-red-500');
+                }
+            });
+            
+            if (!allValid) {
+                alert('请修正参数错误后再继续！');
+                return;
+            }
+            
+            addToParameterHistory(parsedParams.indicatorParams, parsedParams.strategy);
+            
+            document.getElementById('strategyModal').classList.add('hidden');
+            await executeBacktest();
+        }
+
+        function handleButtonClick() {
+            console.log('按钮被点击!');
+            startBacktest();
+        }
+
+        async function startBacktest() {
+            const query = document.getElementById('queryInput').value;
+            console.log('开始回测，查询:', query);
+            if (!query.trim()) {
+                console.warn('查询为空，返回');
+                alert('请输入回测要求！');
+                return;
+            }
+
+            pendingQuery = query;
+            hideError();
+            hideParsed();
+            hideResults();
+            
+            const loadingInterval = showFullscreenLoading();
+
+            try {
+                const apiUrl = window.location.protocol + '//' + window.location.host + '/api/backtest';
+                console.log('请求URL:', apiUrl);
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query })
+                });
+
+                console.log('响应状态:', response.status);
+                const data = await response.json();
+                console.log('响应数据:', data);
+
+                if (data.success) {
+                    hideFullscreenLoading(loadingInterval);
+                    showStrategyModal(data.parsed);
+                } else {
+                    hideFullscreenLoading(loadingInterval);
+                    showError(data.error || '回测失败');
+                }
+            } catch (error) {
+                console.error('请求错误:', error);
+                hideFullscreenLoading(loadingInterval);
+                showError('请求失败，请重试：' + error.message);
+            }
+        }
+
+        async function executeBacktest() {
+            if (!parsedParams) {
+                if (pendingQuery) {
+                    await executeBacktestWithQuery(pendingQuery);
+                }
+                return;
+            }
+
+            hideError();
+            hideParsed();
+            hideResults();
+            const loadingInterval = showFullscreenLoading();
+
+            try {
+                const apiUrl = window.location.protocol + '//' + window.location.host + '/api/backtest-with-params';
+                console.log('使用修改后的参数执行回测，参数:', parsedParams);
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ params: parsedParams })
+                });
+
+                console.log('响应状态:', response.status);
+                const data = await response.json();
+                console.log('响应数据:', data);
+
+                if (data.success) {
+                    hideFullscreenLoading(loadingInterval);
+                    showParsed(data.parsed);
+                    showResults(data.result);
+                    await loadHistory();
+                } else {
+                    hideFullscreenLoading(loadingInterval);
+                    showError(data.error || '回测失败');
+                }
+            } catch (error) {
+                console.error('请求错误:', error);
+                hideFullscreenLoading(loadingInterval);
+                showError('请求失败，请重试：' + error.message);
+            } finally {
+                pendingQuery = '';
+                parsedParams = null;
+            }
+        }
+
+        async function executeBacktestWithQuery(query) {
+            hideError();
+            hideParsed();
+            hideResults();
+            const loadingInterval = showFullscreenLoading();
+
+            try {
+                const apiUrl = window.location.protocol + '//' + window.location.host + '/api/backtest';
+                console.log('请求URL:', apiUrl);
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query })
+                });
+
+                console.log('响应状态:', response.status);
+                const data = await response.json();
+                console.log('响应数据:', data);
+
+                if (data.success) {
+                    hideFullscreenLoading(loadingInterval);
+                    showParsed(data.parsed);
+                    showResults(data.result);
+                    await loadHistory();
+                } else {
+                    hideFullscreenLoading(loadingInterval);
+                    showError(data.error || '回测失败');
+                }
+            } catch (error) {
+                console.error('请求错误:', error);
+                hideFullscreenLoading(loadingInterval);
+                showError('请求失败，请重试：' + error.message);
+            } finally {
+                pendingQuery = '';
+            }
+        }
+
+        let historyData = [];
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+                const historyList = document.getElementById('historyList');
+                
+                if (data.success && data.history && data.history.length > 0) {
+                    historyData = data.history;
+                    historyList.innerHTML = data.history.map((item, index) => {
+                        const result = item.result;
+                        return `
+                            <div class="history-item bg-white rounded-xl p-5 border-l-4 border-purple-500 shadow-sm cursor-pointer hover:border-l-purple-600 transition-all duration-300" 
+                                 style="animation-delay: ${index * 0.05}s"
+                                 data-index="${index}">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white font-bold">
+                                            ${item.id}
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-gray-800 text-lg">${result.symbol} - ${result.strategy}</div>
+                                            <div class="text-sm text-gray-500">${result.startDate} ~ ${result.endDate}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-2xl font-extrabold ${result.totalReturn >= 0 ? 'text-green-600' : 'text-red-600'}">
+                                            ${result.totalReturn >= 0 ? '+' : ''}${result.totalReturn}%
+                                        </div>
+                                        <div class="text-xs text-gray-400">点击查看详情</div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-4 text-sm text-gray-600">
+                                    <span class="flex items-center gap-1">
+                                        <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+                                        胜率: ${result.winRate}%
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <span class="w-2 h-2 bg-orange-500 rounded-full"></span>
+                                        最大回撤: ${result.maxDrawdown}%
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                        夏普: ${result.sharpeRatio}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    setTimeout(() => {
+                        document.querySelectorAll('.history-item').forEach((el, index) => {
+                            el.addEventListener('click', () => {
+                                if (historyData[index]) {
+                                    showHistoryDetail(historyData[index]);
+                                }
+                            });
+                        });
+                    }, 0);
+                } else {
+                    historyData = [];
+                    historyList.innerHTML = `
+                        <div class="text-center py-12">
+                            <div class="w-20 h-20 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <p class="text-gray-500 text-lg font-medium">暂无历史记录</p>
+                            <p class="text-gray-400 text-sm mt-1">开始回测后，记录将显示在这里</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载历史记录失败:', error);
+            }
+        }
+
+        let historyDetailChart = null;
+        let historyPriceChart = null;
+
+        function showHistoryDetail(historyItem) {
+            const modal = document.getElementById('historyDetailModal');
+            const result = historyItem.result;
+            const parsed = historyItem.parsed;
+            
+            document.getElementById('historyDetailTitle').textContent = `${result.symbol} - ${result.strategy} 策略详情`;
+            document.getElementById('historyQuery').textContent = historyItem.query || '未记录';
+            
+            const detailStats = document.getElementById('historyDetailStats');
+            const stats = [
+                { label: '总收益率', value: `${result.totalReturn}%`, color: result.totalReturn >= 0 ? 'from-green-500 to-emerald-500' : 'from-red-500 to-pink-500', icon: '📈' },
+                { label: '最终权益', value: `¥${result.finalEquity.toLocaleString()}`, color: 'from-blue-500 to-cyan-500', icon: '💰' },
+                { label: '总盈利', value: `¥${result.totalProfit.toLocaleString()}`, color: 'from-purple-500 to-pink-500', icon: '💵' },
+                { label: '胜率', value: `${result.winRate}%`, color: 'from-indigo-500 to-purple-500', icon: '🎯' },
+                { label: '最大回撤', value: `${result.maxDrawdown}%`, color: 'from-orange-500 to-red-500', icon: '📉' },
+                { label: '夏普比率', value: `${result.sharpeRatio}`, color: 'from-teal-500 to-green-500', icon: '⚡' },
+                { label: '索提诺比率', value: `${result.sortinoRatio}`, color: 'from-cyan-500 to-blue-500', icon: '🎯' },
+                { label: '交易次数', value: `${result.totalTrades}`, color: 'from-violet-500 to-purple-500', icon: '🔄' }
+            ];
+            
+            detailStats.innerHTML = stats.map(stat => `
+                <div class="stat-card bg-gradient-to-br ${stat.color} rounded-2xl p-6 text-white">
+                    <div class="text-3xl mb-2">${stat.icon}</div>
+                    <div class="text-white/80 text-sm font-medium mb-1">${stat.label}</div>
+                    <div class="text-3xl font-extrabold">${stat.value}</div>
+                </div>
+            `).join('');
+            
+            const parsedList = document.getElementById('historyParsedList');
+            const items = [
+                { label: '标的', value: parsed.symbol, icon: '🎯' },
+                { label: '策略', value: parsed.strategy, icon: '📈' },
+                { label: '时间范围', value: `${parsed.startDate} ~ ${parsed.endDate}`, icon: '📅' },
+                { label: '初始资金', value: `¥${parsed.initialCapital.toLocaleString()}`, icon: '💰' },
+                { label: '数据源', value: parsed.useRealData ? '真实数据' : '模拟数据', icon: parsed.useRealData ? '✅' : '🔄' },
+                { label: '参数', value: Object.keys(parsed.indicatorParams).length > 0 ? JSON.stringify(parsed.indicatorParams) : '默认', icon: '⚙️' }
+            ];
+            
+            parsedList.innerHTML = items.map(item => `
+                <li class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+                    <div class="text-sm text-gray-500 mb-1 flex items-center gap-2">
+                        <span>${item.icon}</span>
+                        ${item.label}
+                    </div>
+                    <div class="text-lg font-bold text-gray-800">${item.value}</div>
+                </li>
+            `).join('');
+            
+            const tradesBody = document.getElementById('historyTradesBody');
+            tradesBody.innerHTML = result.trades.map(trade => `
+                <tr class="hover:bg-purple-50 transition-colors">
+                    <td class="py-4 px-4 text-gray-700 font-medium">${trade.date}</td>
+                    <td class="py-4 px-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${trade.type.includes('BUY') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                            ${trade.type}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-right text-gray-700 font-mono">¥${trade.price.toFixed(2)}</td>
+                    <td class="py-4 px-4 text-right text-gray-700 font-mono">${trade.shares}</td>
+                    <td class="py-4 px-4 text-right text-gray-700 font-mono">¥${trade.value.toLocaleString()}</td>
+                    <td class="py-4 px-4 text-right font-bold font-mono">
+                        ${trade.profit !== undefined 
+                            ? `<span class="${trade.profit >= 0 ? 'text-green-600' : 'text-red-600'}">
+                                ${trade.profit >= 0 ? '+' : ''}¥${trade.profit.toFixed(2)}
+                               </span>`
+                            : '-'}
+                    </td>
+                </tr>
+            `).join('');
+            
+            if (historyDetailChart) historyDetailChart.destroy();
+            if (historyPriceChart) historyPriceChart.destroy();
+            
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: {
+                                family: 'Inter',
+                                size: 14,
+                                weight: '600'
+                            },
+                            padding: 20
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 11
+                            },
+                            maxRotation: 45
+                        }
+                    },
+                    y: {
+                        display: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            };
+            
+            const equityCtx = document.getElementById('historyEquityChart').getContext('2d');
+            historyDetailChart = new Chart(equityCtx, {
+                type: 'line',
+                data: {
+                    labels: result.equityCurve.map(d => d.date),
+                    datasets: [{
+                        label: '账户权益',
+                        data: result.equityCurve.map(d => d.equity),
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+            
+            const priceCtx = document.getElementById('historyPriceChart').getContext('2d');
+            historyPriceChart = new Chart(priceCtx, {
+                type: 'line',
+                data: {
+                    labels: result.priceData.map(d => d.date),
+                    datasets: [{
+                        label: '价格',
+                        data: result.priceData.map(d => d.close),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        borderWidth: 3
+                    }]
+                },
+                options: chartOptions
+            });
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeHistoryDetail() {
+            document.getElementById('historyDetailModal').classList.add('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('页面加载完成！');
+            await loadStrategyInfo();
+            
+            document.getElementById('refreshHistoryBtn').addEventListener('click', loadHistory);
+            
+            document.getElementById('queryInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleButtonClick();
+                }
+            });
+
+            const exampleTags = document.querySelectorAll('.example-tag');
+            const examples = [
+                '回测苹果股票，使用均线策略，从2023-01-01到2024-01-01，初始资金10万',
+                '特斯拉RSI策略，2023-01-01到2024-01-01，5万本金',
+                '微软股票布林带策略回测，资金20万',
+                '英伟达MACD策略，真实数据，2023-01-01到2024-01-01，10万',
+                '亚马逊KDJ策略，从2023-01-01到2024-01-01，5万',
+                '回测黄金，使用均线策略，从2023-01-01到2024-01-01，初始资金10万',
+                '比特币，MACD策略，2023-01-01到2024-01-01，5万本金'
+            ];
+            
+            exampleTags.forEach((tag, index) => {
+                tag.addEventListener('click', function() {
+                    setExample(examples[index]);
+                });
+            });
+
+            loadHistory();
+            console.log('初始化完成！');
+        });
+    </script>
+
+    <div id="historyDetailModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeHistoryDetail()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="glass-card rounded-3xl p-8 max-w-6xl w-full max-h-[95vh] overflow-y-auto slide-in relative z-10">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 id="historyDetailTitle" class="text-2xl font-bold text-gray-800"></h3>
+                    <button onclick="closeHistoryDetail()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="mb-6 p-4 bg-gray-50 rounded-xl">
+                    <div class="text-sm text-gray-500 mb-1">原始查询</div>
+                    <div id="historyQuery" class="text-gray-800 font-semibold"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="historyDetailStats"></div>
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+                        回测参数
+                    </h4>
+                    <ul id="historyParsedList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></ul>
+                </div>
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                        账户权益曲线
+                    </h4>
+                    <div class="h-64">
+                        <canvas id="historyEquityChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        价格走势
+                    </h4>
+                    <div class="h-64">
+                        <canvas id="historyPriceChart"></canvas>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+                        交易记录
+                    </h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b-2 border-purple-100">
+                                    <th class="text-left py-4 px-4 font-semibold text-gray-700">日期</th>
+                                    <th class="text-left py-4 px-4 font-semibold text-gray-700">类型</th>
+                                    <th class="text-right py-4 px-4 font-semibold text-gray-700">价格</th>
+                                    <th class="text-right py-4 px-4 font-semibold text-gray-700">数量</th>
+                                    <th class="text-right py-4 px-4 font-semibold text-gray-700">金额</th>
+                                    <th class="text-right py-4 px-4 font-semibold text-gray-700">盈亏</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTradesBody" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex justify-end">
+                    <button onclick="closeHistoryDetail()" class="px-8 py-3 btn-gradient text-white font-semibold rounded-xl">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能标的回测系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .examples {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .examples h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .example-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .example-tag {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #667eea;
+            border: 1px solid #667eea;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .example-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card.positive {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-card.negative {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            margin-bottom: 30px;
+            position: relative;
+            height: 300px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .trades-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .trades-table th,
+        .trades-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .trades-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .trades-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .profit-positive {
+            color: #11998e;
+            font-weight: 600;
+        }
+
+        .profit-negative {
+            color: #eb3349;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .parsed-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .parsed-info h4 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .parsed-info ul {
+            list-style: none;
+        }
+
+        .parsed-info li {
+            padding: 5px 0;
+            color: #333;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 智能标的回测系统</h1>
+            <p>用自然语言描述你的回测策略，AI自动解析并执行</p>
+        </div>
+
+        <div class="card">
+            <form id="backtestForm">
+                <div class="input-section">
+                    <label>请输入回测要求</label>
+                    <textarea
+                        id="queryInput"
+                        class="textarea"
+                        placeholder="例如：回测苹果股票，使用均线策略，从2023-01-01到2024-01-01，初始资金10万"
+                    ></textarea>
+                </div>
+
+                <button
+                    type="submit"
+                    id="submitBtn"
+                    class="button"
+                >
+                    开始回测
+                </button>
+            </form>
+
+            <div class="examples">
+                <h3>💡 试试这些例子</h3>
+                <div class="example-list">
+                    <span class="example-tag" onclick="setExample('回测苹果股票，使用均线策略，从2023-01-01到2024-01-01，初始资金10万')">回测苹果股票，均线策略，10万</span>
+                    <span class="example-tag" onclick="setExample('特斯拉RSI策略，2023年1月1日到2024年1月1日，5万本金')">特斯拉RSI策略，5万</span>
+                    <span class="example-tag" onclick="setExample('微软股票布林带策略回测，资金20万')">微软布林带策略，20万</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorContainer" class="card hidden">
+            <div id="errorMessage" class="error"></div>
+        </div>
+
+        <div id="loadingContainer" class="card hidden">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>正在解析自然语言并执行回测...</p>
+            </div>
+        </div>
+
+        <div id="parsedContainer" class="card hidden">
+            <div class="parsed-info">
+                <h4>🔍 解析结果</h4>
+                <ul id="parsedList"></ul>
+            </div>
+        </div>
+
+        <div id="resultsContainer" class="hidden">
+            <div class="card">
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">📈 账户权益曲线</div>
+                <div class="chart-container">
+                    <canvas id="equityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">💰 价格走势</div>
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">📋 交易记录</div>
+                <table class="trades-table">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>类型</th>
+                            <th>价格</th>
+                            <th>数量</th>
+                            <th>金额</th>
+                            <th>盈亏</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradesBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let equityChart = null;
+        let priceChart = null;
+
+        function setExample(text) {
+            document.getElementById('queryInput').value = text;
+        }
+
+        function showError(message) {
+            const container = document.getElementById('errorContainer');
+            const messageEl = document.getElementById('errorMessage');
+            messageEl.textContent = '❌ ' + message;
+            container.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('errorContainer').classList.add('hidden');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingContainer').classList.remove('hidden');
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = '正在回测...';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingContainer').classList.add('hidden');
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').textContent = '开始回测';
+        }
+
+        function showParsed(parsed) {
+            const container = document.getElementById('parsedContainer');
+            const list = document.getElementById('parsedList');
+            
+            list.innerHTML = `
+                <li><strong>标的：</strong>${parsed.symbol}</li>
+                <li><strong>策略：</strong>${parsed.strategy}</li>
+                <li><strong>时间范围：</strong>${parsed.startDate} ~ ${parsed.endDate}</li>
+                <li><strong>初始资金：</strong>¥${parsed.initialCapital.toLocaleString()}</li>
+                ${parsed.indicatorParams && Object.keys(parsed.indicatorParams).length > 0 
+                    ? `<li><strong>参数：</strong>${JSON.stringify(parsed.indicatorParams)}</li>` 
+                    : ''}
+            `;
+            
+            container.classList.remove('hidden');
+        }
+
+        function hideParsed() {
+            document.getElementById('parsedContainer').classList.add('hidden');
+        }
+
+        function showResults(result) {
+            const container = document.getElementById('resultsContainer');
+            const statsGrid = document.getElementById('statsGrid');
+            
+            statsGrid.innerHTML = `
+                <div class="stat-card ${result.totalReturn >= 0 ? 'positive' : 'negative'}">
+                    <div class="stat-label">总收益率</div>
+                    <div class="stat-value">${result.totalReturn}%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">最终权益</div>
+                    <div class="stat-value">¥${result.finalEquity.toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">总盈利</div>
+                    <div class="stat-value">¥${result.totalProfit.toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">胜率</div>
+                    <div class="stat-value">${result.winRate}%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">交易次数</div>
+                    <div class="stat-value">${result.totalTrades}</div>
+                </div>
+            `;
+
+            const tradesBody = document.getElementById('tradesBody');
+            tradesBody.innerHTML = result.trades.map(trade => `
+                <tr>
+                    <td>${trade.date}</td>
+                    <td>${trade.type}</td>
+                    <td>¥${trade.price.toFixed(2)}</td>
+                    <td>${trade.shares}</td>
+                    <td>¥${trade.value.toLocaleString()}</td>
+                    <td>
+                        ${trade.profit !== undefined 
+                            ? `<span class="${trade.profit >= 0 ? 'profit-positive' : 'profit-negative'}">
+                                ${trade.profit >= 0 ? '+' : ''}¥${trade.profit.toFixed(2)}
+                               </span>`
+                            : ''}
+                    </td>
+                </tr>
+            `).join('');
+
+            drawCharts(result);
+            container.classList.remove('hidden');
+        }
+
+        function hideResults() {
+            document.getElementById('resultsContainer').classList.add('hidden');
+        }
+
+        function drawCharts(result) {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        display: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    }
+                }
+            };
+
+            if (equityChart) {
+                equityChart.destroy();
+            }
+            if (priceChart) {
+                priceChart.destroy();
+            }
+
+            const equityCtx = document.getElementById('equityChart').getContext('2d');
+            equityChart = new Chart(equityCtx, {
+                type: 'line',
+                data: {
+                    labels: result.equityCurve.map(d => d.date),
+                    datasets: [{
+                        label: '账户权益',
+                        data: result.equityCurve.map(d => d.equity),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: chartOptions
+            });
+
+            const priceCtx = document.getElementById('priceChart').getContext('2d');
+            priceChart = new Chart(priceCtx, {
+                type: 'line',
+                data: {
+                    labels: result.priceData.map(d => d.date),
+                    datasets: [{
+                        label: '价格',
+                        data: result.priceData.map(d => d.close),
+                        borderColor: '#11998e',
+                        backgroundColor: 'rgba(17, 153, 142, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: chartOptions
+            });
+        }
+
+        document.getElementById('backtestForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const query = document.getElementById('queryInput').value;
+            if (!query.trim()) return;
+
+            hideError();
+            hideParsed();
+            hideResults();
+            showLoading();
+
+            try {
+                const response = await fetch('/api/backtest', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showParsed(data.parsed);
+                    showResults(data.result);
+                } else {
+                    showError(data.error || '回测失败');
+                }
+            } catch (error) {
+                showError('请求失败，请重试：' + error.message);
+            } finally {
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+</html>
